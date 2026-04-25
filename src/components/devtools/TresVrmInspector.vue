@@ -25,42 +25,44 @@ function setExpr(name: string, value: number): void {
 </script>
 
 <template>
-  <div
-    v-if="visible"
-    class="tres-vrm-inspector"
-    :data-panel="panel"
-  >
-    <h3>tres-vrm Inspector</h3>
-    <section v-if="snapshot.snapshot.value">
-      <h4>Meta</h4>
-      <p><strong>{{ snapshot.snapshot.value.meta.title }}</strong> by {{ snapshot.snapshot.value.meta.author }}</p>
-      <p>v{{ snapshot.snapshot.value.meta.version }} — license: {{ snapshot.snapshot.value.meta.allowedUserName || 'n/a' }}</p>
-    </section>
-    <section v-if="snapshot.snapshot.value">
-      <h4>Expressions</h4>
-      <div
-        v-for="(value, name) in snapshot.snapshot.value.expressions"
-        :key="name"
-      >
-        <label>
-          {{ name }}
-          <input
-            type="range"
-            min="0"
-            max="1"
-            step="0.01"
-            :value="value"
-            @input="setExpr(String(name), Number(($event.target as HTMLInputElement).value))"
-          >
-          {{ value.toFixed(2) }}
-        </label>
-      </div>
-    </section>
-    <section v-if="snapshot.snapshot.value?.bones.root">
-      <h4>Bones</h4>
-      <BoneTree :node="snapshot.snapshot.value.bones.root" />
-    </section>
-  </div>
+  <Teleport to="body">
+    <div
+      v-if="visible"
+      class="tres-vrm-inspector"
+      :data-panel="panel"
+    >
+      <h3>tres-vrm Inspector</h3>
+      <section v-if="snapshot.snapshot.value">
+        <h4>Meta</h4>
+        <p><strong>{{ snapshot.snapshot.value.meta.title }}</strong> by {{ snapshot.snapshot.value.meta.author }}</p>
+        <p>v{{ snapshot.snapshot.value.meta.version }} — license: {{ snapshot.snapshot.value.meta.allowedUserName || 'n/a' }}</p>
+      </section>
+      <section v-if="snapshot.snapshot.value">
+        <h4>Expressions</h4>
+        <div
+          v-for="(value, name) in snapshot.snapshot.value.expressions"
+          :key="name"
+        >
+          <label>
+            {{ name }}
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.01"
+              :value="value"
+              @input="setExpr(String(name), Number(($event.target as HTMLInputElement).value))"
+            >
+            {{ value.toFixed(2) }}
+          </label>
+        </div>
+      </section>
+      <section v-if="snapshot.snapshot.value?.bones.root">
+        <h4>Bones</h4>
+        <BoneTree :node="snapshot.snapshot.value.bones.root" />
+      </section>
+    </div>
+  </Teleport>
 </template>
 
 <style scoped>

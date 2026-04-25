@@ -76,5 +76,6 @@ main { flex: 1; display: flex; flex-direction: column; padding: 12px; }
 main header { padding-bottom: 8px; border-bottom: 1px solid #333; }
 main h2 { margin: 0 0 4px; font-size: 18px; }
 main p { margin: 0; opacity: 0.7; font-size: 13px; }
-.stage { flex: 1; position: relative; min-height: 0; }
+.stage { flex: 1; position: relative; min-height: 320px; }
+.stage > * { width: 100%; height: 100%; }
 </style>

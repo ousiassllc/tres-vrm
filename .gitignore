@@ -9,3 +9,4 @@ coverage
 .bun
 bun.lock
 playwright-report
+test-results

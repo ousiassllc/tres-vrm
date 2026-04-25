@@ -78,7 +78,7 @@
     "preview": "bun --filter ./examples/spa run preview",
     "lint": "eslint \"src/**/*.{ts,vue}\"",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
-    "test": "bun test",
+    "test": "bun test tests",
     "e2e": "playwright test"
   },
   "peerDependencies": {
@@ -118,6 +118,7 @@
     "@pixiv/three-vrm-materials-mtoon": "^3.0.0",
     "@pixiv/three-vrm-node-constraint": "^3.0.0",
     "@pixiv/three-vrm-springbone": "^3.0.0",
+    "@playwright/test": "^1.59.1",
     "@tresjs/core": "^4.0.0",
     "@types/three": "^0.160.0",
     "@vitejs/plugin-vue": "^6.0.6",
