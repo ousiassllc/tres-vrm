@@ -81,15 +81,14 @@ export async function useVrmLoaderAsync(
   return { loader: cachedLoader };
 }
 
-export function useVrmLoader(options: UseVrmLoaderOptions = {}): { loader: GLTFLoader } {
-  // Synchronous variant (returns a loader with VRMLoaderPlugin only). The async builder
-  // adds optional plugins lazily.
-  const loader = new GLTFLoader();
-  loader.register((parser) => new VRMLoaderPlugin(parser));
-  // Asynchronously upgrade with optional plugins.
-  void useVrmLoaderAsync(options).then(({ loader: hydrated }) => {
-    // Patch in any extra plugins on the same instance if needed in future.
-    void hydrated;
-  });
-  return { loader };
+/**
+ * Returns a Promise that resolves to a fully-configured `GLTFLoader`
+ * (VRMLoaderPlugin + 任意の SpringBone/NodeConstraint/Animation/MToon プラグイン)。
+ * 同期版は提供しない: optional plugin は dynamic import 経由で読み込むため、
+ * 同期で完全構成を返すことは原理的に不可能。
+ */
+export function useVrmLoader(
+  options: UseVrmLoaderOptions = {},
+): Promise<{ loader: GLTFLoader }> {
+  return useVrmLoaderAsync(options);
 }

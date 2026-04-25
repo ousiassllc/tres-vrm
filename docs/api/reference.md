@@ -217,8 +217,10 @@ function useVrm(
 
 ```ts
 function useVrmLoader(options?: { plugins?: 'all' | LoaderPlugin[] }):
-  { loader: GLTFLoader };
+  Promise<{ loader: GLTFLoader }>;
 ```
+
+Optional plugin (springbone / nodeConstraint / animation / mtoon) は dynamic import で読み込むため Promise を返す。利用側は必ず `await` する。`useVrmLoaderAsync` は同名のエイリアスとして公開する。
 
 ### 3.3 `useVrmMeta(vrm)`
 
@@ -518,3 +520,4 @@ export type {
 | 1.0 | 2026-04-25 | 初版作成 | — |
 | 1.1 | 2026-04-25 | `<TresVrmGround>` / `useVrmContext` / `useVrmAsset` を追補 | 整合性チェックで他ドキュメントとの差分を検出 |
 | 1.2 | 2026-04-25 | `useFirstPerson` に `camera` / `bindCamera` を追補 | レイヤ切替に必要なカメラ束ね API を実装で追加 |
+| 1.3 | 2026-04-25 | `useVrmLoader` を `Promise` 包みに変更 | optional plugin が dynamic import 経由のため同期返却が原理的に不可能 |

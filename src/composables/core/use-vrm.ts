@@ -1,4 +1,5 @@
-import { ref, watch, onScopeDispose, toValue, type MaybeRefOrGetter, type Ref } from 'vue';
+import { ref, shallowRef, watch, onScopeDispose, toValue, getCurrentInstance, type MaybeRefOrGetter, type Ref } from 'vue';
+import { useTresContext } from '@tresjs/core';
 import type { VRM } from '@pixiv/three-vrm';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { LoadStatus, VrmInstance, VrmOptions, VrmSource } from '../../types';
@@ -26,6 +27,25 @@ interface LoadContext {
 function sourceCacheKey(src: VrmSource): string | null {
   if (typeof src === 'string') return safeNormalizeUrl(src);
   return null;
+}
+
+function warnIfOutsideTresCanvas(): void {
+  if (!getCurrentInstance()) {
+    devWarn(
+      'useVrm:no-component',
+      'useVrm() should be called inside a Vue component setup.',
+    );
+    return;
+  }
+  try {
+    // TresJS は TresCanvas 外で useTresContext() を呼ぶと throw する。
+    useTresContext();
+  } catch {
+    devWarn(
+      'useVrm:no-tres-context',
+      'useVrm() must be called inside <TresCanvas>. TresContext was not found.',
+    );
+  }
 }
 
 async function readSourceUrl(
@@ -98,7 +118,8 @@ export function useVrm(
   source: MaybeRefOrGetter<VrmSource>,
   options: VrmOptions = {},
 ): UseVrmReturn {
-  const vrm = ref<VrmInstance | null>(null) as Ref<VrmInstance | null>;
+  warnIfOutsideTresCanvas();
+  const vrm: Ref<VrmInstance | null> = shallowRef<VrmInstance | null>(null);
   const status = ref<LoadStatus>('idle');
   const progress = ref(0);
   const error = ref<Error | null>(null);
