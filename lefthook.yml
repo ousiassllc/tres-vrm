@@ -3,7 +3,7 @@ pre-commit:
   jobs:
     - name: linterly
       glob: "*.{ts,tsx,js,jsx,mjs,cjs,vue,go,py,rb}"
-      run: bun x linterly check . --ignore "docs/**" --ignore "dist/**" --ignore "node_modules/**" --ignore ".nuxt/**" --ignore ".output/**"
+      run: bun x linterly check . --ignore "docs/**" --ignore "dist/**" --ignore "node_modules/**" --ignore "**/.nuxt/**" --ignore "**/.output/**" --ignore "**/node_modules/**" --ignore "**/dist/**"
 
 # EXAMPLE USAGE:
 #

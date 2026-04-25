@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { defineComponent, ref, watchEffect } from 'vue';
 import { TresCanvas } from '@tresjs/core';
 import { TresVrm, TresVrmGround, useSpringBone, useVrmContext } from 'tres-vrm';
 import { ASSETS } from '@tres-vrm/playground-shared';
@@ -8,16 +8,18 @@ const stiffness = ref(1);
 const drag = ref(0.4);
 const gravity = ref(0);
 
-function VrmConsumer() {
-  const { vrm } = useVrmContext();
-  const sb = useSpringBone(vrm);
-  return () => {
-    sb.stiffness.value = stiffness.value;
-    sb.drag.value = drag.value;
-    sb.gravityPower.value = gravity.value;
-    return null;
-  };
-}
+const VrmConsumer = defineComponent({
+  setup() {
+    const { vrm } = useVrmContext();
+    const sb = useSpringBone(vrm);
+    watchEffect(() => {
+      sb.stiffness.value = stiffness.value;
+      sb.drag.value = drag.value;
+      sb.gravityPower.value = gravity.value;
+    });
+    return () => null;
+  },
+});
 </script>
 
 <template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { defineComponent, ref } from 'vue';
 import { TresCanvas } from '@tresjs/core';
 import { useLoop } from '@tresjs/core';
 import { TresVrm, TresVrmGround, useIdle, useVrmContext } from 'tres-vrm';
@@ -7,13 +7,15 @@ import { ASSETS } from '@tres-vrm/playground-shared';
 
 const preset = ref<'breath' | 'sway' | 'natural'>('natural');
 
-function VrmConsumer() {
-  const { vrm } = useVrmContext();
-  const idle = useIdle(vrm, preset.value);
-  const { onLoop } = useLoop();
-  onLoop(({ delta }) => idle.tick(delta));
-  return () => null;
-}
+const VrmConsumer = defineComponent({
+  setup() {
+    const { vrm } = useVrmContext();
+    const idle = useIdle(vrm, preset.value);
+    const loop = useLoop() as unknown as { onBeforeRender: (cb: (ctx: { delta: number }) => void) => unknown };
+    loop.onBeforeRender(({ delta }) => idle.tick(delta));
+    return () => null;
+  },
+});
 </script>
 
 <template>

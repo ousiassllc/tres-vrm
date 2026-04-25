@@ -177,6 +177,8 @@ provide(LookAtStateKey, lookAtState);
 provide(SpringBoneStateKey, springState);
 provide(AnimationStateKey, animationState);
 
+defineExpose({ vrm, status, progress, error, expression: expressionState });
+
 watchEffect(() => {
   if (!vrm.value) return;
   const scene = tres.scene.value;
@@ -221,8 +223,9 @@ function applyTransform(): void {
 
 watch(() => [props.position, props.rotation, props.scale], applyTransform, { deep: true });
 
-onLoop(({ delta }: { delta: number }) => {
-  if (!vrm.value) return;
+let disposed = false;
+const offLoop = onLoop(({ delta }: { delta: number }) => {
+  if (disposed || !vrm.value) return;
   // 1. AnimationMixer first
   animation.update(delta);
   // 2. LookAt
@@ -241,11 +244,24 @@ onLoop(({ delta }: { delta: number }) => {
   for (const sym of [SPRINGBONE_TICK_KEY, CONSTRAINT_TICK_KEY]) {
     void sym;
   }
-  // 7. master vrm.update for any remaining
-  vrm.value.update?.(delta);
+  // 7. master vrm.update for any remaining。
+  // VRM が disposed 直後の race で内部 bone が null になることがあるため try/catch で吸収する。
+  try {
+    vrm.value.update?.(delta);
+  } catch {
+    // noop: dispose / re-load の race。次フレームで安定する。
+  }
 });
 
 onScopeDispose(() => {
+  disposed = true;
+  if (typeof offLoop === 'function') {
+    try {
+      (offLoop as () => void)();
+    } catch {
+      // noop
+    }
+  }
   if (vrm.value) {
     disposeObject3D(vrm.value.scene);
   }

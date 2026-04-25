@@ -1,7 +1,10 @@
-// アセット出典・ライセンスはここに集約する。
-// 注意: リポジトリ自身には VRM/VRMA/FBX を同梱しない。すべて公開済み URL を参照する。
-//   `useVrmAsset` で `/avatars/sample-a.vrm` のような相対パスにすれば
-//   Nuxt の routeRules キャッシュ既定値が効く。
+// アセットの出典・ライセンスはここに集約する。
+// 注意: 実 VRM/VRMA/FBX ファイルはリポジトリに含めない (gitignore 済み)。
+//   playground を動かす前に、以下のパスにそれぞれ自前の .vrm / .vrma / .fbx を配置すること:
+//     - examples/spa/public/avatars/sample.vrm
+//     - examples/nuxt/public/avatars/sample.vrm
+//   どちらの環境でも `/avatars/sample.vrm` で参照できる。Nuxt 側は module の
+//   cacheRoutes を使って `/avatars/**.vrm` に Cache-Control を当てられる。
 export interface AssetEntry {
   url: string;
   license: string;
@@ -12,24 +15,22 @@ export interface AssetEntry {
 export const ASSETS = {
   vrm: {
     sampleA: {
-      // @pixiv/three-vrm の公式サンプル VRM 1.0
-      url: 'https://cdn.jsdelivr.net/gh/pixiv/three-vrm@release/packages/three-vrm/examples/models/VRM1_Constraint_Twist_Sample.vrm',
-      license: 'CC0',
-      author: 'pixiv Inc.',
-      notes: 'Public sample distributed with @pixiv/three-vrm.',
+      url: '/avatars/sample.vrm',
+      license: 'project-owner-provided',
+      author: 'project owner',
+      notes: 'Place your own .vrm file at examples/{spa,nuxt}/public/avatars/sample.vrm.',
     },
   },
   vrma: {
     wave: {
-      // 個人で配布できる VRMA がない場合は Dropzone でユーザー指定を促す。
       url: '',
-      license: 'unset — supply via dropzone',
+      license: 'unset — supply via Dropzone or place at /avatars/wave.vrma',
     },
   },
   fbx: {
     walk: {
       url: '',
-      license: 'Mixamo Terms — supply via dropzone',
+      license: 'Mixamo Terms — supply via Dropzone or place at /avatars/walk.fbx',
     },
   },
 } satisfies {

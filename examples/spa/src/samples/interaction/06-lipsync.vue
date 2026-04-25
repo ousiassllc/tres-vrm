@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { defineComponent, ref } from 'vue';
 import { TresCanvas } from '@tresjs/core';
 import { TresVrm, TresVrmGround, useLipSync, useVrmContext } from 'tres-vrm';
 import { ASSETS } from '@tres-vrm/playground-shared';
@@ -7,11 +7,13 @@ import { ASSETS } from '@tres-vrm/playground-shared';
 const audioRef = ref<HTMLAudioElement | null>(null);
 const playing = ref(false);
 
-function VrmConsumer() {
-  const { vrm } = useVrmContext();
-  useLipSync(vrm, () => audioRef.value, { analyzer: 'volume' });
-  return () => null;
-}
+const VrmConsumer = defineComponent({
+  setup() {
+    const { vrm } = useVrmContext();
+    useLipSync(vrm, () => audioRef.value, { analyzer: 'volume' });
+    return () => null;
+  },
+});
 </script>
 
 <template>

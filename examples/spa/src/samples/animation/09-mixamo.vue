@@ -1,16 +1,18 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { defineComponent, ref } from 'vue';
 import { TresCanvas } from '@tresjs/core';
 import { TresVrm, TresVrmGround, useMixamoAnimation, useVrmContext } from 'tres-vrm';
 import { ASSETS } from '@tres-vrm/playground-shared';
 
 const fbxUrl = ref<string | null>(null);
 
-function VrmConsumer() {
-  const { vrm } = useVrmContext();
-  useMixamoAnimation(vrm, () => fbxUrl.value, { autoplay: true, loop: true });
-  return () => null;
-}
+const VrmConsumer = defineComponent({
+  setup() {
+    const { vrm } = useVrmContext();
+    useMixamoAnimation(vrm, () => fbxUrl.value, { autoplay: true, loop: true });
+    return () => null;
+  },
+});
 
 function onPick(e: Event): void {
   const file = (e.target as HTMLInputElement).files?.[0];
