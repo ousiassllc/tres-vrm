@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { defineComponent, h, provide, ref } from 'vue';
-import { mount } from '@vue/test-utils';
 import { TresVrmError } from '../src/utils/error';
 import { VrmContextKey, type VrmContextValue } from '../src/context/keys';
 import { useVrmContext, tryUseVrmContext } from '../src/context/use-vrm-context';
+import { mountIn } from './helpers/mount';
 
 describe('useVrmContext', () => {
   test('<TresVrm> の外で呼ぶと E_VRM_NO_CONTEXT を投げる', () => {
@@ -13,7 +13,7 @@ describe('useVrmContext', () => {
         return () => h('span');
       },
     });
-    expect(() => mount(Child)).toThrow(TresVrmError);
+    expect(() => mountIn(Child)).toThrow(TresVrmError);
   });
 
   test('provide された context を返す', () => {
@@ -39,9 +39,10 @@ describe('useVrmContext', () => {
         return () => h(Child);
       },
     });
-    mount(Parent);
+    const m = mountIn(Parent);
     expect(captured).not.toBeNull();
     expect(captured!.status.value).toBe('idle');
+    m.unmount();
   });
 
   test('tryUseVrmContext は外で null を返す', () => {
@@ -52,7 +53,8 @@ describe('useVrmContext', () => {
         return () => h('span');
       },
     });
-    mount(Child);
+    const m = mountIn(Child);
     expect(captured).toBeNull();
+    m.unmount();
   });
 });
