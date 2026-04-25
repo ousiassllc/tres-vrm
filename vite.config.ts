@@ -16,6 +16,10 @@ const ENTRIES = {
   'devtools/index': 'src/devtools.ts',
   'compat/index': 'src/compat/index.ts',
   module: 'src/module/index.ts',
+  'module/runtime/devtools-handler': 'src/module/runtime/devtools-handler.ts',
+  'module/runtime/plugin': 'src/module/runtime/plugin.ts',
+  'module/runtime/use-vrm-asset': 'src/module/runtime/use-vrm-asset.ts',
+  'module/runtime/TresVrmSsrPlaceholder': 'src/module/runtime/TresVrmSsrPlaceholder.vue',
 };
 
 export default defineConfig({
@@ -41,6 +45,8 @@ export default defineConfig({
         /^@pixiv\/three-vrm/,
         /^@nuxt\//,
         /^node:/,
+        '#app',
+        'h3',
       ],
       output: {
         preserveModules: false,

@@ -6,6 +6,7 @@ import {
   addImports,
   addComponent,
   addPlugin,
+  addServerHandler,
   createResolver,
 } from '@nuxt/kit';
 import { DEFAULT_MODULE_OPTIONS, type TresVrmModuleOptions } from './options';
@@ -131,10 +132,24 @@ const _module: any = defineNuxtModule<TresVrmModuleOptions>({
       }
     }
 
-    // 5. plugin to inject runtime config
+    // 5. devtools server route (iframe handler)
+    if (opts.devtools && nuxt.options.dev) {
+      addServerHandler({
+        route: '/__tres_vrm_devtools__',
+        handler: resolver.resolve('./runtime/devtools-handler'),
+      });
+    }
+
+    // 6. SSR placeholder component (Nuxt 専用、ssrPlaceholder の値を反映)
+    addComponent({
+      name: 'TresVrmSsrPlaceholder',
+      filePath: resolver.resolve('./runtime/TresVrmSsrPlaceholder.vue'),
+    });
+
+    // 7. plugin to inject runtime config
     addPlugin(resolver.resolve('./runtime/plugin'));
 
-    // 6. expose runtime config
+    // 8. expose runtime config (used by SSR placeholder, devtools settings)
     nuxt.options.runtimeConfig.public.tresVrm = {
       devtools: opts.devtools ?? true,
       ssrPlaceholder: opts.ssrPlaceholder ?? 'transparent',

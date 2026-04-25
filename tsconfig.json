@@ -29,7 +29,6 @@
     "dist",
     "node_modules",
     "examples",
-    "src/module/runtime/plugin.ts",
-    "src/module/runtime/use-vrm-asset.ts"
+    "src/module/runtime/**"
   ]
 }

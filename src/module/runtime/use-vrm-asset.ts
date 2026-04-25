@@ -1,3 +1,5 @@
+// @ts-nocheck
+// Nuxt 専用: `#app` は Nuxt が解決する仮想モジュール。
 import { useRuntimeConfig } from '#app';
 
 type Ext = 'vrm' | 'vrma' | 'fbx' | 'glb';
