@@ -109,6 +109,7 @@
     "@vueuse/core": "^11.0.0"
   },
   "devDependencies": {
+    "@happy-dom/global-registrator": "^20.9.0",
     "@linterly/cli": "^0.3.3",
     "@nuxt/kit": "^3.10.0",
     "@nuxt/schema": "^3.10.0",
