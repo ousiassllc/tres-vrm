@@ -78,8 +78,9 @@
     "preview": "bun --filter ./examples/spa run preview",
     "lint": "eslint \"src/**/*.{ts,vue}\"",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
-    "test": "bun test tests",
+    "test": "bun test ./tests/",
     "test:nuxt": "TRES_VRM_TEST_NUXT=1 TRES_VRM_TEST_NO_HAPPY_DOM=1 bun test tests/nuxt.ssr.test.ts",
+    "test:vitest": "vitest run",
     "e2e": "playwright test"
   },
   "peerDependencies": {
@@ -129,10 +130,12 @@
     "eslint": "^9.0.0",
     "eslint-plugin-vue": "^9.0.0",
     "happy-dom": "^15.0.0",
+    "jsdom": "^29.0.2",
     "lefthook": "^2.1.6",
     "three": "^0.160.0",
     "typescript": "^5.4.0",
     "vite": "^5.0.0",
+    "vitest": "^4.1.5",
     "vue": "^3.4.0",
     "vue-tsc": "^2.0.0"
   },

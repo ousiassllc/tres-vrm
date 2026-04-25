@@ -24,7 +24,7 @@
       "tres-vrm/*": ["./src/*"]
     }
   },
-  "include": ["src/**/*", "tests/**/*"],
+  "include": ["src/**/*", "tests/**/*", "tests-vitest/**/*"],
   "exclude": [
     "dist",
     "node_modules",
