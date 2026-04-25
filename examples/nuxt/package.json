@@ -11,6 +11,7 @@
   "dependencies": {
     "@tresjs/nuxt": "^3.0.0",
     "@tres-vrm/playground-shared": "workspace:*",
+    "@tres-vrm/playground-spa": "workspace:*",
     "vue": "^3.4.0"
   },
   "devDependencies": {
