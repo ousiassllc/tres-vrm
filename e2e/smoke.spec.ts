@@ -53,6 +53,20 @@ test.describe('SPA playground smoke', () => {
     expect(errors).toEqual([]);
   });
 
+  test('実 VRM (sample.vrm) ロード後、Inspector に Meta と Bones が反映される', async ({ page }) => {
+    const errors = captureCriticalErrors(page);
+    await page.goto('/#/03');
+    // Bones セクション (実 VRM をロードしないと出ない) が出るのを待つ
+    await expect(page.locator('.tres-vrm-inspector h4', { hasText: 'Bones' })).toBeVisible({
+      timeout: 30_000,
+    });
+    // hips を含むボーンノードが少なくとも 1 つ生える
+    const boneNames = await page.locator('.bone-tree-node .name').allTextContents();
+    expect(boneNames.length).toBeGreaterThan(0);
+    expect(boneNames.some((n) => n.toLowerCase().includes('hips'))).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
   test('全 13 サンプルが致命的な pageerror なくロードできる', async ({ page }) => {
     const errors = captureCriticalErrors(page);
     for (const id of ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13']) {
