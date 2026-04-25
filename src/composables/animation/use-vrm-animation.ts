@@ -25,6 +25,7 @@ export interface UseVrmAnimationReturn {
   removeClip: (name: string) => void;
   onLoop: (handler: (event: { name: string | null; count: number }) => void) => () => void;
   onFinish: (handler: (event: { name: string | null }) => void) => () => void;
+  setTimeScale: (scale: number) => void;
 }
 
 async function loadVrmaClip(
@@ -129,7 +130,17 @@ export function useVrmAnimation(
     if (!mixer.value) mixer.value = new AnimationMixer(v.scene);
     bindMixerListeners(mixer.value);
     const got = await ensureClip();
-    if (!got) return;
+    if (!got) {
+      // source が無い場合は current の action を resume する (pause→play サイクル用)。
+      if (current.value) {
+        const a = actions.get(current.value);
+        if (a) {
+          a.paused = false;
+          if (!a.isRunning()) a.play();
+        }
+      }
+      return;
+    }
     const { name, clip } = got;
     let action = actions.get(name);
     if (!action) {
@@ -180,6 +191,12 @@ export function useVrmAnimation(
     current.value = null;
   }
 
+  function setTimeScale(scale: number): void {
+    if (!current.value) return;
+    const action = actions.get(current.value);
+    if (action) action.timeScale = scale;
+  }
+
   function registerClip(name: string, clip: AnimationClip): void {
     const v = toValue(vrm);
     if (!v) return;
@@ -226,5 +243,18 @@ export function useVrmAnimation(
     stop();
   });
 
-  return { current, mixer, play, crossfade, pause, stop, update, registerClip, removeClip, onLoop, onFinish };
+  return {
+    current,
+    mixer,
+    play,
+    crossfade,
+    pause,
+    stop,
+    update,
+    registerClip,
+    removeClip,
+    onLoop,
+    onFinish,
+    setTimeScale,
+  };
 }

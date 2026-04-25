@@ -53,6 +53,14 @@ watch(
   },
 );
 
+watch(
+  () => props.timeScale,
+  (scale) => {
+    state?.setTimeScale(scale);
+  },
+  { immediate: true },
+);
+
 onScopeDispose(() => {
   offLoop?.();
   offFinish?.();

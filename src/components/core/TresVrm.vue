@@ -168,6 +168,7 @@ const animationState: AnimationStateValue = {
   removeClip: animation.removeClip,
   onLoop: animation.onLoop,
   onFinish: animation.onFinish,
+  setTimeScale: animation.setTimeScale,
 };
 
 provide(VrmContextKey, ctx);

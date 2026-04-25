@@ -58,6 +58,8 @@ export interface AnimationStateValue {
   removeClip: (name: string) => void;
   onLoop: (handler: (e: { name: string | null; count: number }) => void) => () => void;
   onFinish: (handler: (e: { name: string | null }) => void) => () => void;
+  /** 現在の action に再生倍速を適用する。current が無い場合は no-op。 */
+  setTimeScale: (scale: number) => void;
 }
 
 export const VrmContextKey: InjectionKey<VrmContextValue> = Symbol('tres-vrm:context');
