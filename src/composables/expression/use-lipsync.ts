@@ -194,10 +194,11 @@ export function useLipSync(
   }
 
   function stop(): void {
-    if (!pipeline) return;
-    if (pipeline.rafId !== null) cancelAnimationFrame(pipeline.rafId);
-    pipeline.destroy();
-    pipeline = null;
+    if (pipeline) {
+      if (pipeline.rafId !== null) cancelAnimationFrame(pipeline.rafId);
+      pipeline.destroy();
+      pipeline = null;
+    }
     clearMouth();
     level.value = 0;
   }
