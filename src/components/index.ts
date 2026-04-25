@@ -1,0 +1,10 @@
+export { default as TresVrm } from './core/TresVrm.vue';
+export { default as TresVrmDropzone } from './core/TresVrmDropzone.vue';
+export { default as TresVrmExpression } from './expression/TresVrmExpression.vue';
+export { default as TresVrmPose } from './humanoid/TresVrmPose.vue';
+export { default as TresVrmLookAt } from './lookat/TresVrmLookAt.vue';
+export { default as TresVrmAnimation } from './animation/TresVrmAnimation.vue';
+export { default as TresVrmCameraRig } from './camera/TresVrmCameraRig.vue';
+export { default as TresVrmOutline } from './mtoon/TresVrmOutline.vue';
+export { default as TresVrmInspector } from './devtools/TresVrmInspector.vue';
+export { default as TresVrmGround } from './ground/TresVrmGround.vue';

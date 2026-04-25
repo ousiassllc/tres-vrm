@@ -1,0 +1,34 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "preserve",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "exactOptionalPropertyTypes": false,
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "allowSyntheticDefaultImports": true,
+    "forceConsistentCasingInFileNames": true,
+    "useDefineForClassFields": true,
+    "verbatimModuleSyntax": false,
+    "types": ["bun-types", "vite/client"],
+    "baseUrl": ".",
+    "paths": {
+      "tres-vrm": ["./src/index.ts"],
+      "tres-vrm/*": ["./src/*"]
+    }
+  },
+  "include": ["src/**/*", "tests/**/*", "tests-vitest/**/*"],
+  "exclude": [
+    "dist",
+    "node_modules",
+    "examples",
+    "src/module/runtime/**"
+  ]
+}

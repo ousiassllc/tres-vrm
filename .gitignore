@@ -1,0 +1,14 @@
+node_modules
+dist
+.nuxt
+.output
+.cache
+.DS_Store
+*.log
+coverage
+.bun
+bun.lock
+playwright-report
+test-results
+# VRM/VRMA/FBX のサンプル資産はリポジトリに含めない (各自 public/avatars/ に配置)
+examples/*/public/avatars/
