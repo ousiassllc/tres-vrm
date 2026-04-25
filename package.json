@@ -79,6 +79,7 @@
     "lint": "eslint \"src/**/*.{ts,vue}\"",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
     "test": "bun test tests",
+    "test:nuxt": "TRES_VRM_TEST_NUXT=1 TRES_VRM_TEST_NO_HAPPY_DOM=1 bun test tests/nuxt.ssr.test.ts",
     "e2e": "playwright test"
   },
   "peerDependencies": {

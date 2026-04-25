@@ -18,6 +18,8 @@ jobs:
       - run: bun run typecheck
       - run: bun test
       - run: bun run build
+      - run: bun run build:nuxt
+      - run: bun run test:nuxt
 
   e2e:
     runs-on: ubuntu-latest
