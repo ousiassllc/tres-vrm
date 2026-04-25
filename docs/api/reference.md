@@ -184,6 +184,17 @@ const expression = ref({ happy: 1.0 });
 | `enabled` | `boolean` | `import.meta.env.DEV` | 表示制御 |
 | `panel` | `'right' \| 'left' \| 'floating'` | `'right'` | 配置 |
 
+### 2.10 `<TresVrmGround>`
+
+`<TresVrm>` の下に置く床と影の簡易プリセット。`<TresCanvas>` 内であれば `<TresVrm>` の外でも利用可能。
+
+| Props | 型 | 既定 | 説明 |
+|---|---|---|---|
+| `size` | `number` | `4` | 床のサイズ（メートル） |
+| `shadow` | `boolean` | `true` | 影を受ける |
+| `color` | `string \| Color` | `'#1a1a1a'` | 床色 |
+| `opacity` | `number` | `0.6` | 不透明度 |
+
 ## 3. Composable
 
 ### 3.1 `useVrm(source, options?)`
@@ -413,6 +424,30 @@ function useVrmDevtools(vrm): {
 };
 ```
 
+### 3.20 `useVrmContext()`
+
+`<TresVrm>` の **子側**から `vrm` と各 state にアクセスするためのヘルパ。`<TresVrm>` の外で呼ぶと `E_VRM_NO_CONTEXT` を throw する。
+
+```ts
+function useVrmContext(): {
+  vrm: Ref<VrmInstance | null>;
+  status: Ref<LoadStatus>;
+  progress: Ref<number>;
+  error: Ref<Error | null>;
+};
+```
+
+### 3.21 `useVrmAsset(path)`（Nuxt 限定）
+
+`tres-vrm/nuxt` で公開する Nuxt 専用 composable。`public/` 配下の VRM/VRMA/FBX を型付きで参照する。`baseURL` 解決と `routeRules` のキャッシュ既定値が連携する。
+
+```ts
+// 'tres-vrm/nuxt/runtime' から auto-import
+function useVrmAsset(path: `/${string}.${'vrm' | 'vrma' | 'fbx' | 'glb'}`): {
+  url: string;
+};
+```
+
 ## 4. ロード/エラーフロー
 
 ```mermaid
@@ -477,3 +512,4 @@ export type {
 | 版 | 日付 | 変更内容 | 変更理由 |
 |---|------|---------|---------|
 | 1.0 | 2026-04-25 | 初版作成 | — |
+| 1.1 | 2026-04-25 | `<TresVrmGround>` / `useVrmContext` / `useVrmAsset` を追補 | 整合性チェックで他ドキュメントとの差分を検出 |
