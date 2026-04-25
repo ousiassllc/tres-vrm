@@ -1,0 +1,11 @@
+node_modules
+dist
+.nuxt
+.output
+.cache
+.DS_Store
+*.log
+coverage
+.bun
+bun.lock
+playwright-report
