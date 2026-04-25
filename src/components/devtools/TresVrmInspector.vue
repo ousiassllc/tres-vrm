@@ -3,6 +3,7 @@ import { computed, inject, type PropType } from 'vue';
 import { ExpressionStateKey, VrmContextKey } from '../../context/keys';
 import { useVrmDevtools } from '../../composables/devtools/use-vrm-devtools';
 import { isDevBuild } from '../../utils/dev';
+import BoneTree from './BoneTree.vue';
 
 const props = defineProps({
   enabled: { type: Boolean, default: () => isDevBuild() },
@@ -54,6 +55,10 @@ function setExpr(name: string, value: number): void {
           {{ value.toFixed(2) }}
         </label>
       </div>
+    </section>
+    <section v-if="snapshot.snapshot.value?.bones.root">
+      <h4>Bones</h4>
+      <BoneTree :node="snapshot.snapshot.value.bones.root" />
     </section>
   </div>
 </template>

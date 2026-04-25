@@ -184,6 +184,8 @@ const expression = ref({ happy: 1.0 });
 | `enabled` | `boolean` | `import.meta.env.DEV` | 表示制御 |
 | `panel` | `'right' \| 'left' \| 'floating'` | `'right'` | 配置 |
 
+セクション: **Meta**（タイトル/作者/許諾）、**Expressions**（スライダで編集可）、**Bones**（Humanoid ボーン階層を再帰表示。各ノードは ▾/▸ で折りたたみ可）。
+
 ### 2.10 `<TresVrmGround>`
 
 `<TresVrm>` の下に置く床と影の簡易プリセット。`<TresCanvas>` 内であれば `<TresVrm>` の外でも利用可能。

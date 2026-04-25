@@ -140,6 +140,31 @@ describe('useCameraRig', () => {
 });
 
 describe('useVrmDevtools', () => {
+  test('snapshot に bones tree が含まれる (hips ルート)', () => {
+    const scope = effectScope();
+    scope.run(() => {
+      const head = new Bone();
+      head.name = 'head';
+      head.position.set(0, 1.6, 0);
+      const hips = new Bone();
+      hips.name = 'hips';
+      hips.add(head);
+      const vrm = {
+        meta: { metaVersion: '1.0', name: 'A' },
+        expressionManager: { expressions: [] },
+        humanoid: {
+          getNormalizedBoneNode: (n: string) => (n === 'hips' ? hips : null),
+        },
+      } as unknown as VRM;
+      const dev = useVrmDevtools(() => vrm);
+      const root = dev.snapshot.value.bones.root;
+      expect(root).not.toBeNull();
+      expect(root?.name).toBe('hips');
+      expect(root?.children.map((c) => c.name)).toContain('head');
+    });
+    scope.stop();
+  });
+
   test('snapshot にメタと expression weights が含まれる', () => {
     const scope = effectScope();
     scope.run(() => {
