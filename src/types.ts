@@ -1,5 +1,5 @@
 import type { Ref } from 'vue';
-import type { AnimationClip, AnimationAction, AnimationMixer, Color, Group, Object3D, Vector3 } from 'three';
+import type { AnimationClip, Color, Group, Object3D, Vector3 } from 'three';
 import type { VRM } from '@pixiv/three-vrm';
 
 export type LoadStatus = 'idle' | 'loading' | 'loaded' | 'error';
@@ -182,13 +182,6 @@ export interface PerfSample {
   frameMs: number;
   drawCalls: number;
   triangles: number;
-}
-
-export interface AnimationStateApi {
-  mixer: AnimationMixer | null;
-  actions: Map<string, AnimationAction>;
-  current: string | null;
-  timeScale: number;
 }
 
 export type LoaderPlugin = 'springBone' | 'nodeConstraint' | 'animation' | 'mtoon';

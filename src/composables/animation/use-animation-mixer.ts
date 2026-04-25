@@ -1,4 +1,4 @@
-import { ref, watch, onScopeDispose, toValue, type MaybeRefOrGetter, type Ref } from 'vue';
+import { shallowRef, watch, onScopeDispose, toValue, type MaybeRefOrGetter, type Ref } from 'vue';
 import { AnimationMixer, type AnimationAction } from 'three';
 import type { VrmInstance } from '../../types';
 
@@ -12,7 +12,7 @@ export interface UseAnimationMixerReturn {
 export function useAnimationMixer(
   vrm: MaybeRefOrGetter<VrmInstance | null>,
 ): UseAnimationMixerReturn {
-  const mixer = ref<AnimationMixer | null>(null) as Ref<AnimationMixer | null>;
+  const mixer = shallowRef<AnimationMixer | null>(null) as Ref<AnimationMixer | null>;
   const actions = new Map<string, AnimationAction>();
 
   function init(v: VrmInstance | null): void {

@@ -34,7 +34,7 @@ describe('useLookAt', () => {
       const vrm = fakeVrm();
       const obj = new Object3D();
       useLookAt(() => vrm, () => obj as LookAtTarget);
-      const tick = (vrm as unknown as Record<symbol, (dt: number) => void>)[LOOKAT_TICK_KEY];
+      const tick = (vrm as unknown as Record<symbol, ((dt: number) => void) | undefined>)[LOOKAT_TICK_KEY]!;
       expect(typeof tick).toBe('function');
       tick(0.016);
       const lookAt = (vrm as unknown as { lookAt: { target: Object3D | null } }).lookAt;
@@ -49,7 +49,7 @@ describe('useLookAt', () => {
       const vrm = fakeVrm();
       const v = new Vector3(1, 2, 3);
       useLookAt(() => vrm, () => v);
-      const tick = (vrm as unknown as Record<symbol, (dt: number) => void>)[LOOKAT_TICK_KEY];
+      const tick = (vrm as unknown as Record<symbol, ((dt: number) => void) | undefined>)[LOOKAT_TICK_KEY]!;
       tick(0.016);
       const lookAt = (vrm as unknown as { lookAt: { target: Object3D | null } }).lookAt;
       expect(lookAt.target).not.toBeNull();

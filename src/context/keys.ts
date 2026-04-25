@@ -1,7 +1,6 @@
 import type { InjectionKey, Ref } from 'vue';
 import type { Vector3 } from 'three';
 import type {
-  AnimationStateApi,
   ExpressionName,
   LoadStatus,
   LookAtTarget,
@@ -43,13 +42,22 @@ export interface SpringBoneStateValue {
 }
 
 export interface AnimationStateValue {
-  state: Ref<AnimationStateApi>;
-  play: (name: string, opts?: { loop?: boolean; fadeInMs?: number; timeScale?: number }) => Promise<void>;
-  crossfade: (to: string, durationMs: number) => Promise<void>;
+  current: Ref<string | null>;
+  /**
+   * src 省略時: 直前に登録/再生したクリップを再開する。
+   * src を渡した場合: そのソースに `crossfade(src, opts.fadeInMs ?? 0)` 相当として遷移する。
+   */
+  play: (
+    src?: import('../types').VrmAnimationSource,
+    opts?: { loop?: boolean; fadeInMs?: number; timeScale?: number },
+  ) => Promise<void>;
+  crossfade: (to: import('../types').VrmAnimationSource, durationMs: number) => Promise<void>;
   pause: () => void;
   stop: () => void;
   registerClip: (name: string, clip: import('three').AnimationClip) => void;
   removeClip: (name: string) => void;
+  onLoop: (handler: (e: { name: string | null; count: number }) => void) => () => void;
+  onFinish: (handler: (e: { name: string | null }) => void) => () => void;
 }
 
 export const VrmContextKey: InjectionKey<VrmContextValue> = Symbol('tres-vrm:context');

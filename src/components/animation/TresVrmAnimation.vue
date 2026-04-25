@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { inject, watch, toRef, type PropType } from 'vue';
-import { VrmContextKey } from '../../context/keys';
-import { useVrmAnimation } from '../../composables/animation/use-vrm-animation';
+import { inject, onScopeDispose, watch, type PropType } from 'vue';
+import { AnimationStateKey } from '../../context/keys';
 import type { VrmAnimationSource } from '../../types';
 import { devWarn } from '../../utils/dev';
 
@@ -19,34 +18,45 @@ const emit = defineEmits<{
   finish: [{ name: string }];
 }>();
 
-const ctx = inject(VrmContextKey, null);
-if (!ctx) devWarn('animation:no-context', '<TresVrmAnimation> must be used inside <TresVrm>.');
+const state = inject(AnimationStateKey, null);
+if (!state) devWarn('animation:no-context', '<TresVrmAnimation> must be used inside <TresVrm>.');
 
-const player = ctx
-  ? useVrmAnimation(ctx.vrm, toRef(props, 'src'), {
-      loop: props.loop,
-      autoplay: true,
-      fadeInMs: props.fadeInMs,
-      timeScale: () => props.timeScale,
-    })
-  : null;
+const offLoop = state?.onLoop(({ name, count }) => {
+  if (props.loop !== false && name) emit('loop', { count });
+});
+const offFinish = state?.onFinish(({ name }) => {
+  if (name) emit('finish', { name });
+});
 
 watch(
-  () => player?.current.value,
+  () => state?.current.value,
   (name, prev) => {
     if (name && name !== prev) emit('start', { name });
-    if (!name && prev) emit('finish', { name: prev });
   },
+);
+
+watch(
+  () => props.src,
+  (src) => {
+    if (!state || !src) return;
+    void state.crossfade(src, props.fadeInMs);
+  },
+  { immediate: true },
 );
 
 watch(
   () => props.paused,
   (p) => {
-    if (!player) return;
-    if (p) player.pause();
-    else void player.play({ fadeInMs: props.fadeInMs });
+    if (!state) return;
+    if (p) state.pause();
+    else void state.play(undefined, { fadeInMs: props.fadeInMs });
   },
 );
+
+onScopeDispose(() => {
+  offLoop?.();
+  offFinish?.();
+});
 </script>
 
 <template><slot /></template>

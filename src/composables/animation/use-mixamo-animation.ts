@@ -1,5 +1,5 @@
 import { ref, watch, toValue, onScopeDispose, type MaybeRefOrGetter } from 'vue';
-import { AnimationMixer, Group, type AnimationAction } from 'three';
+import { AnimationMixer, Group, LoopRepeat, type AnimationAction } from 'three';
 import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { HumanoidBoneName, MixamoAnimationSource, VrmInstance } from '../../types';
@@ -76,7 +76,7 @@ export function useMixamoAnimation(
       action = mixer.value.clipAction(retargeted, v.scene);
       actions.set(name, action);
     }
-    if (options.loop !== false) action.setLoop(2200, Infinity);
+    if (options.loop !== false) action.setLoop(LoopRepeat, Infinity);
     if (currentName.value && currentName.value !== name) {
       actions.get(currentName.value)?.fadeOut(0.2);
     }

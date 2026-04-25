@@ -30,7 +30,7 @@ import { useBlink } from '../../composables/expression/use-blink';
 import { useLookAt, bindCameraForLookAt, LOOKAT_TICK_KEY } from '../../composables/lookat/use-lookat';
 import { useSpringBone, SPRINGBONE_TICK_KEY } from '../../composables/springbone/use-springbone';
 import { useNodeConstraint, CONSTRAINT_TICK_KEY } from '../../composables/constraint/use-node-constraint';
-import { useAnimationMixer, MIXER_TICK_KEY } from '../../composables/animation/use-animation-mixer';
+import { useVrmAnimation } from '../../composables/animation/use-vrm-animation';
 import { useMToon } from '../../composables/mtoon/use-mtoon';
 import { detectVrmVersion } from '../../compat/normalize';
 import { disposeObject3D } from '../../utils/dispose';
@@ -119,7 +119,7 @@ const expression = useExpression(vrm);
 const lookAt = useLookAt(vrm, toRef(props, 'modelLookAt'));
 const spring = useSpringBone(vrm);
 const constraint = useNodeConstraint(vrm);
-const mixer = useAnimationMixer(vrm);
+const animation = useVrmAnimation(vrm, () => null, { autoplay: false });
 useMToon(vrm);
 if (props.autoBlink) useBlink(vrm);
 
@@ -159,18 +159,15 @@ const springState: SpringBoneStateValue = {
 };
 
 const animationState: AnimationStateValue = {
-  state: ref({
-    mixer: mixer.mixer.value,
-    actions: mixer.actions,
-    current: null,
-    timeScale: 1,
-  }),
-  play: async () => {},
-  crossfade: async () => {},
-  pause: () => {},
-  stop: () => {},
-  registerClip: () => {},
-  removeClip: () => {},
+  current: animation.current,
+  play: (src, opts) => (src !== undefined ? animation.crossfade(src, opts?.fadeInMs ?? 0) : animation.play(opts)),
+  crossfade: animation.crossfade,
+  pause: animation.pause,
+  stop: animation.stop,
+  registerClip: animation.registerClip,
+  removeClip: animation.removeClip,
+  onLoop: animation.onLoop,
+  onFinish: animation.onFinish,
 };
 
 provide(VrmContextKey, ctx);
@@ -227,7 +224,7 @@ watch(() => [props.position, props.rotation, props.scale], applyTransform, { dee
 onLoop(({ delta }: { delta: number }) => {
   if (!vrm.value) return;
   // 1. AnimationMixer first
-  (mixer as { update?: (d: number) => void }).update?.(delta);
+  animation.update(delta);
   // 2. LookAt
   if (props.autoLookAt) {
     const fn = (vrm.value as unknown as Record<symbol, (dt: number) => void>)[LOOKAT_TICK_KEY];
@@ -241,7 +238,7 @@ onLoop(({ delta }: { delta: number }) => {
   // 5. SpringBone
   if (props.springBone) spring.tick(delta);
   // 6. extension ticks
-  for (const sym of [MIXER_TICK_KEY, SPRINGBONE_TICK_KEY, CONSTRAINT_TICK_KEY]) {
+  for (const sym of [SPRINGBONE_TICK_KEY, CONSTRAINT_TICK_KEY]) {
     void sym;
   }
   // 7. master vrm.update for any remaining

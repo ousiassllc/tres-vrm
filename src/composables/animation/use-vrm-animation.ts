@@ -1,5 +1,5 @@
 import { ref, watch, onScopeDispose, toValue, type MaybeRefOrGetter, type Ref } from 'vue';
-import { AnimationClip, AnimationMixer } from 'three';
+import { AnimationClip, AnimationMixer, LoopRepeat } from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { PlayOptions, VrmAnimationSource, VrmInstance } from '../../types';
 import { useVrmLoaderAsync } from '../core/use-vrm-loader';
@@ -15,11 +15,16 @@ export interface UseVrmAnimationOptions {
 
 export interface UseVrmAnimationReturn {
   current: Ref<string | null>;
+  mixer: Ref<AnimationMixer | null>;
   play: (opts?: PlayOptions) => Promise<void>;
   crossfade: (to: VrmAnimationSource, durationMs: number) => Promise<void>;
   pause: () => void;
   stop: () => void;
   update: (dt: number) => void;
+  registerClip: (name: string, clip: AnimationClip) => void;
+  removeClip: (name: string) => void;
+  onLoop: (handler: (event: { name: string | null; count: number }) => void) => () => void;
+  onFinish: (handler: (event: { name: string | null }) => void) => () => void;
 }
 
 async function loadVrmaClip(
@@ -71,6 +76,43 @@ export function useVrmAnimation(
 ): UseVrmAnimationReturn {
   const { mixer, actions, update } = useAnimationMixer(vrm);
   const current = ref<string | null>(null);
+  const loopHandlers = new Set<(e: { name: string | null; count: number }) => void>();
+  const finishHandlers = new Set<(e: { name: string | null }) => void>();
+  let mixerListenersBound: AnimationMixer | null = null;
+  let loopCounts = new Map<string, number>();
+
+  function bindMixerListeners(m: AnimationMixer | null): void {
+    if (mixerListenersBound === m) return;
+    if (mixerListenersBound) {
+      mixerListenersBound.removeEventListener('loop', onMixerLoop);
+      mixerListenersBound.removeEventListener('finished', onMixerFinish);
+    }
+    mixerListenersBound = m;
+    if (m) {
+      m.addEventListener('loop', onMixerLoop);
+      m.addEventListener('finished', onMixerFinish);
+      loopCounts = new Map();
+    }
+  }
+
+  function actionName(action: import('three').AnimationAction | undefined): string | null {
+    if (!action) return null;
+    for (const [name, a] of actions) if (a === action) return name;
+    return null;
+  }
+
+  function onMixerLoop(event: { action: import('three').AnimationAction; loopDelta: number }): void {
+    const name = actionName(event.action);
+    const next = (loopCounts.get(name ?? '__anon') ?? 0) + 1;
+    loopCounts.set(name ?? '__anon', next);
+    for (const h of loopHandlers) h({ name, count: next });
+  }
+
+  function onMixerFinish(event: { action: import('three').AnimationAction }): void {
+    const name = actionName(event.action);
+    if (current.value === name) current.value = null;
+    for (const h of finishHandlers) h({ name });
+  }
 
   async function ensureClip(): Promise<{ name: string; clip: AnimationClip } | null> {
     const v = toValue(vrm);
@@ -85,6 +127,7 @@ export function useVrmAnimation(
     const v = toValue(vrm);
     if (!v) return;
     if (!mixer.value) mixer.value = new AnimationMixer(v.scene);
+    bindMixerListeners(mixer.value);
     const got = await ensureClip();
     if (!got) return;
     const { name, clip } = got;
@@ -93,7 +136,7 @@ export function useVrmAnimation(
       action = mixer.value.clipAction(clip);
       actions.set(name, action);
     }
-    if (options.loop !== false && opts.loop !== false) action.setLoop(2200, Infinity);
+    if (options.loop !== false && opts.loop !== false) action.setLoop(LoopRepeat, Infinity);
     const fade = opts.fadeInMs ?? options.fadeInMs ?? 200;
     if (current.value && current.value !== name) {
       const prev = actions.get(current.value);
@@ -107,7 +150,9 @@ export function useVrmAnimation(
 
   async function crossfade(to: VrmAnimationSource, durationMs: number): Promise<void> {
     const v = toValue(vrm);
-    if (!v || !mixer.value) return;
+    if (!v) return;
+    if (!mixer.value) mixer.value = new AnimationMixer(v.scene);
+    bindMixerListeners(mixer.value);
     const clip = await loadVrmaClip(to, v);
     const name = typeof to === 'string' ? to : clip.name || 'vrma';
     let next = actions.get(name);
@@ -119,6 +164,7 @@ export function useVrmAnimation(
       const prev = actions.get(current.value);
       prev?.crossFadeTo(next, durationMs / 1000, false);
     }
+    if (options.loop !== false) next.setLoop(LoopRepeat, Infinity);
     next.reset().play();
     current.value = name;
   }
@@ -134,6 +180,37 @@ export function useVrmAnimation(
     current.value = null;
   }
 
+  function registerClip(name: string, clip: AnimationClip): void {
+    const v = toValue(vrm);
+    if (!v) return;
+    if (!mixer.value) mixer.value = new AnimationMixer(v.scene);
+    bindMixerListeners(mixer.value);
+    if (!actions.has(name)) {
+      const action = mixer.value.clipAction(clip);
+      actions.set(name, action);
+    }
+  }
+
+  function removeClip(name: string): void {
+    const action = actions.get(name);
+    if (action) {
+      action.stop();
+      mixer.value?.uncacheAction(action.getClip());
+      actions.delete(name);
+      if (current.value === name) current.value = null;
+    }
+  }
+
+  function onLoop(handler: (e: { name: string | null; count: number }) => void): () => void {
+    loopHandlers.add(handler);
+    return () => loopHandlers.delete(handler);
+  }
+
+  function onFinish(handler: (e: { name: string | null }) => void): () => void {
+    finishHandlers.add(handler);
+    return () => finishHandlers.delete(handler);
+  }
+
   watch(
     () => toValue(source),
     () => {
@@ -142,7 +219,12 @@ export function useVrmAnimation(
     { immediate: true },
   );
 
-  onScopeDispose(stop);
+  onScopeDispose(() => {
+    bindMixerListeners(null);
+    loopHandlers.clear();
+    finishHandlers.clear();
+    stop();
+  });
 
-  return { current, play, crossfade, pause, stop, update };
+  return { current, mixer, play, crossfade, pause, stop, update, registerClip, removeClip, onLoop, onFinish };
 }
