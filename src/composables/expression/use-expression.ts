@@ -36,7 +36,14 @@ export function useExpression(
     const v = toValue(vrm);
     if (!v?.expressionManager) return;
     const version = detectVrmVersion(v);
-    const targetName = resolveExpressionName(name, version);
+    let targetName: string;
+    try {
+      targetName = resolveExpressionName(name, version);
+    } catch {
+      // E_VRM_COMPAT (e.g. 1.0 にしか無い "relaxed" を 0.x VRM に当てた)
+      // → 静かに skip。明示的に throw したい場合は resolveExpressionName を直接呼ぶ。
+      return;
+    }
     try {
       v.expressionManager.setValue(targetName, value);
     } catch {
