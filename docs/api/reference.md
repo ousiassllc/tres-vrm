@@ -295,10 +295,14 @@ function useLookAt(vrm, target: MaybeRefOrGetter<LookAtTarget>, options?: {
 ```ts
 function useFirstPerson(vrm): {
   active: Ref<boolean>;
+  camera: Ref<Camera | null>;
   enter: () => void;
   exit: () => void;
+  bindCamera: (camera: Camera | null) => void;
 };
 ```
+
+`bindCamera` で対象カメラを束ね、`enter` で `firstPersonOnly` レイヤ (= 9) を enable・`thirdPersonOnly` レイヤ (= 10) を disable に切り替える。`exit` は逆。`firstPerson.setup()` は初回 `enter` 時に一度だけ呼ぶ。`vrm` が差し替わった場合は次回 `enter` で再 setup される。
 
 ### 3.9 `useHumanoid(vrm)`
 
@@ -513,3 +517,4 @@ export type {
 |---|------|---------|---------|
 | 1.0 | 2026-04-25 | 初版作成 | — |
 | 1.1 | 2026-04-25 | `<TresVrmGround>` / `useVrmContext` / `useVrmAsset` を追補 | 整合性チェックで他ドキュメントとの差分を検出 |
+| 1.2 | 2026-04-25 | `useFirstPerson` に `camera` / `bindCamera` を追補 | レイヤ切替に必要なカメラ束ね API を実装で追加 |
