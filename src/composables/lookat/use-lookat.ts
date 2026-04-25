@@ -1,4 +1,4 @@
-import { ref, watch, onScopeDispose, toValue, type MaybeRefOrGetter, type Ref } from 'vue';
+import { ref, shallowRef, watch, onScopeDispose, toValue, type MaybeRefOrGetter, type Ref } from 'vue';
 import { Object3D, Raycaster, Vector2, Vector3 } from 'three';
 import type { LookAtTarget, VrmInstance } from '../../types';
 
@@ -44,7 +44,7 @@ export function useLookAt(
   options: UseLookAtOptions = {},
 ): UseLookAtReturn {
   const enabled = ref(options.enabled !== undefined ? Boolean(toValue(options.enabled)) : true);
-  const targetRef = ref<LookAtTarget>(toValue(target)) as Ref<LookAtTarget>;
+  const targetRef = shallowRef<LookAtTarget>(toValue(target)) as Ref<LookAtTarget>;
   const rangeYawDeg = ref(options.rangeYawDeg ?? 90);
   const rangePitchDeg = ref(options.rangePitchDeg ?? 45);
 
